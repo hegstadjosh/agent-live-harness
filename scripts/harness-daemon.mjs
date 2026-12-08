@@ -18,8 +18,28 @@ import { createServer } from "node:http";
 import { registerHooks } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseEnv } from "node:util";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function loadLocalEnvFiles(dirs) {
+  for (const name of [".env.local", ".env"]) {
+    for (const dir of new Set(dirs.map((dir) => resolve(dir)))) {
+      let entries;
+      try {
+        entries = Object.entries(parseEnv(readFileSync(join(dir, name), "utf8")));
+      } catch (error) {
+        if (error.code === "ENOENT") continue;
+        throw new Error(`Could not load ${name}. Check its permissions and KEY=VALUE syntax.`);
+      }
+      for (const [key, value] of entries) {
+        if (process.env[key] === undefined || process.env[key] === "") process.env[key] = value;
+      }
+    }
+  }
+}
+
+loadLocalEnvFiles([process.cwd(), REPO_ROOT]);
 
 // Resolve extensionless TypeScript imports and @/ aliases under Node ESM
 registerHooks({
@@ -44,18 +64,6 @@ registerHooks({
     return nextResolve(specifier, context);
   },
 });
-
-// Load .env.local or .env quietly if present (never prints or reads values)
-for (const envName of [".env.local", ".env"]) {
-  const p = join(REPO_ROOT, envName);
-  if (existsSync(p) && typeof process.loadEnvFile === "function") {
-    try {
-      process.loadEnvFile(p);
-    } catch {
-      // Ignore malformed env line
-    }
-  }
-}
 
 const {
   getCalibrationSummary,
@@ -645,9 +653,9 @@ async function run() {
           workflowFrictionCue: scrubFloatsInNarrative(w.workflow_friction_cue),
           entityCues: safeParseJson(w.entity_cues_json, []),
           friction:
-            (wp.friction?.heated_clash ?? 0) >= 0.4
+            (wp.friction?.heated_clash ?? 0) >= 40 / 100
               ? "heated_clash"
-              : (wp.friction?.corrective ?? 0) >= 0.4
+              : (wp.friction?.corrective ?? 0) >= 40 / 100
                 ? "corrective"
                 : "smooth",
           intentDrift: Math.round((wp.liveHeads?.intent_drift ?? 0) * 100),
@@ -664,7 +672,7 @@ async function run() {
           heatScore: Math.round(
             Math.min(
               1,
-              (wp.friction?.corrective ?? 0) * 0.55 +
+              (wp.friction?.corrective ?? 0) * (55 / 100) +
                 (wp.friction?.heated_clash ?? 0),
             ) * 100,
           ),

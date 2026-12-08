@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, stat, symlink } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { parseArgs } from "node:util";
+import { parseArgs, parseEnv } from "node:util";
 import { fileURLToPath } from "node:url";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -15,6 +15,23 @@ const installed = packageRoot.split(sep).includes("node_modules");
 const defaultPort = 3040;
 const defaultDaemonPort = 4318;
 const supportsProcessGroups = process.platform !== "win32";
+
+function loadLocalEnvFiles(dirs) {
+  for (const name of [".env.local", ".env"]) {
+    for (const dir of new Set(dirs.map((dir) => resolve(dir)))) {
+      let entries;
+      try {
+        entries = Object.entries(parseEnv(readFileSync(join(dir, name), "utf8")));
+      } catch (error) {
+        if (error.code === "ENOENT") continue;
+        throw new Error(`Could not load ${name}. Check its permissions and KEY=VALUE syntax.`);
+      }
+      for (const [key, value] of entries) {
+        if (process.env[key] === undefined || process.env[key] === "") process.env[key] = value;
+      }
+    }
+  }
+}
 
 const usage = `Usage: agent-live-harness <command>
 
@@ -258,6 +275,9 @@ async function main([command, ...args]) {
     console.log(usage);
     return;
   }
+
+  // Load before staging the project so both child processes inherit the settings.
+  loadLocalEnvFiles([process.cwd(), packageRoot]);
 
   switch (command) {
     case "setup": {

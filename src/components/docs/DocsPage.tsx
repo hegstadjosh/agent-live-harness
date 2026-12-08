@@ -6,7 +6,7 @@ import { LocalConnect } from "@/components/landing/LandingPage";
 import { CopyButton } from "@/components/ui/OpticalPrimitives";
 
 const SECTIONS = [
-  ["setup", "Local setup"],
+  ["setup", "Prerequisites & API Keys"],
   ["cli", "CLI commands"],
   ["pipeline", "Pipeline"],
   ["calibrated-ml", "Calibrated ML"],
@@ -19,11 +19,11 @@ const SECTIONS = [
 ] as const;
 
 const ENV_VARS = [
+  ["CLAUDE_CONFIG_DIR", "Claude Code log directory. Defaults to ~/.claude."],
+  ["CODEX_HOME", "Codex log directory. Defaults to ~/.codex."],
+  ["ANTIGRAVITY_APP_DATA_DIR", "Antigravity log directory. Defaults to ~/.gemini/antigravity-cli."],
   ["HARNESS_SSH_HOST", "Optional SSH host or alias for reading remote agent sessions. Unset by default."],
   ["HARNESS_DB_PATH", "SQLite file shared by the daemon and cockpit. The CLI defaults to .data/live-harness.sqlite in a checkout and ~/.agent-live-harness/live-harness.sqlite for an installed package."],
-  ["ANTHROPIC_API_KEY", "Optional Anthropic reader, summaries, and briefings."],
-  ["OPENAI_API_KEY", "Optional OpenAI reader, summaries, briefings, and embeddings."],
-  ["WATCHERS_SCORERS_API_KEY_JEV", "Optional credential for the 16-head operational classifier."],
 ] as const;
 
 const PIPELINE_STEPS = [
@@ -125,14 +125,16 @@ const PANE_PULSE_EXAMPLE = JSON.stringify({
   },
 }, null, 2);
 
-const SECTION_CLASS = "scroll-mt-20 space-y-5 border-t border-white/[0.08] pt-8";
+const SECTION_CLASS = "scroll-mt-20 space-y-5 border-t border-white/8 pt-8";
 const BODY_CLASS = "max-w-4xl text-sm leading-relaxed text-zinc-400";
 const HEADING_CLASS = "text-xl font-semibold tracking-tight text-zinc-100";
+const SUBHEADING_CLASS = "text-base font-semibold text-zinc-200";
+const LINK_CLASS = "text-zinc-200 underline underline-offset-2 hover:text-white";
 
 function CodeBlock({ label, value }: { label: string; value: string }) {
   return (
     <div className="ah-panel min-w-0 overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-3.5 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-white/7 px-3.5 py-2">
         <span className="font-mono text-[11px] text-zinc-300">{label}</span>
         <CopyButton text={value} label="Copy" />
       </div>
@@ -147,7 +149,7 @@ export function DocsPage() {
       <header className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl space-y-2.5">
-            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-zinc-50 sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
               Agent Harness developer reference
             </h1>
             <p className={BODY_CLASS}>
@@ -162,7 +164,7 @@ export function DocsPage() {
         </div>
         <nav aria-label="Documentation sections" className="flex flex-wrap gap-1.5">
           {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-8 items-center rounded-[6px] border border-white/[0.09] bg-[#141418] px-3 text-xs font-medium text-zinc-300 hover:border-white/20 hover:text-white">
+            <a key={id} href={`#${id}`} className="inline-flex min-h-8 items-center rounded-[6px] border border-white/9 bg-[#141418] px-3 text-xs font-medium text-zinc-300 hover:border-white/20 hover:text-white">
               {label}
             </a>
           ))}
@@ -170,17 +172,84 @@ export function DocsPage() {
       </header>
 
       <section id="setup" className={SECTION_CLASS}>
-        <h2 className={HEADING_CLASS}>Self-Harvesting Setup & Curation</h2>
-        <p className={BODY_CLASS}>
-          Use Node.js 22.15 or later. Copy the setup command below to clone the GitHub
-          repository, install dependencies, and scan your local logs and rule files.
-        </p>
-        <p className={BODY_CLASS}>
-          Run <code>npm run harness</code> and open{" "}
-          <a href={`${LOCAL_ORIGIN}/live?setup=1`} className="text-zinc-200 underline underline-offset-2">{LOCAL_ORIGIN}/live?setup=1</a>
-          {" "}to confirm the projects and rules you want to monitor. Choices confirmed in a Chat Recap preset carry over.
-        </p>
-        <LocalConnect />
+        <h2 className={HEADING_CLASS}>Prerequisites &amp; API Keys</h2>
+        <ul className={`${BODY_CLASS} list-disc space-y-1 pl-5`}>
+          <li>
+            Install Node.js 22.15 or later and verify with <code>node -v</code>. Use{" "}
+            <a href="https://nodejs.org/en/download" className={LINK_CLASS}>nodejs.org</a>,{" "}
+            <code>nvm install 22 &amp;&amp; nvm use 22</code>, or <code>brew install node</code> on macOS.
+          </li>
+          <li>
+            Install at least one local agent tool (Claude Code, Codex, or Antigravity)
+            and run a session so there are logs to discover.
+          </li>
+        </ul>
+        <div className="space-y-3">
+          <h3 className={SUBHEADING_CLASS}>Start locally with zero API keys</h3>
+          <p className={BODY_CLASS}>
+            Local collection, Swarm Wave Topology, Execution Waterfall, the receipt drawer, and transcripts
+            work with zero keys. Inspect shipped PR, commit, URL, and Notion receipts and check the
+            deterministic Policy Compliance Ledger against the rules you confirm. Chat Recap{" "}
+            <code>harness-preset.json</code> import and calibrated escalation scoring also run locally.
+          </p>
+          <p className={BODY_CLASS}>
+            Copy the Setup &amp; Harvest command to clone the repository, install dependencies, and scan
+            your logs and rule files. From the checkout, run <code>npm run harness</code> and open the{" "}
+            <a href={`${LOCAL_ORIGIN}/live?setup=1`} className={LINK_CLASS}>local setup screen</a>{" "}
+            to confirm what to monitor. Press Ctrl+C in the terminal to stop both services.
+          </p>
+          <LocalConnect />
+        </div>
+        <div className="space-y-3">
+          <h3 className={SUBHEADING_CLASS}>Optional LLM summaries and executive briefings</h3>
+          <ol className={`${BODY_CLASS} list-decimal space-y-1.5 pl-5`}>
+            <li>
+              Create one API key at <a href="https://platform.openai.com/api-keys" className={LINK_CLASS}>OpenAI</a>{" "}
+              or <a href="https://console.anthropic.com/settings/keys" className={LINK_CLASS}>Anthropic</a>.
+            </li>
+            <li>
+              In the checkout, run <code>cp .env.example .env.local</code> if the target file
+              doesn&rsquo;t already exist. Paste your key after <code>OPENAI_API_KEY=</code> or{" "}
+              <code>ANTHROPIC_API_KEY=</code> in that file, or export the matching variable in your
+              shell. Stop the harness with Ctrl+C and restart it with <code>npm run harness</code>.
+            </li>
+          </ol>
+          <p className={BODY_CLASS}>
+            The daemon and Next.js cockpit load the same settings. Nonempty shell variables take
+            precedence, then <code>.env.local</code>, then <code>.env</code>.{" "}
+            <code>HARNESS_PROVIDER_PREF</code> defaults to <code>auto</code> and accepts{" "}
+            <code>openai</code> or <code>anthropic</code>. The harness redacts secrets and personally
+            identifiable information locally before sending text to the configured provider.
+          </p>
+          <p className={BODY_CLASS}>
+            <code>WATCHERS_SCORERS_API_KEY_JEV</code> is an optional advanced scorer hook for the
+            16-head operational classifier. Leave it unset unless you already have a credential for that scorer.
+          </p>
+        </div>
+        <div className="space-y-3">
+          <h3 className={SUBHEADING_CLASS}>Log locations and custom paths</h3>
+          <p className={BODY_CLASS}>
+            The harness detects the default log directories automatically. To override a directory,
+            set its variable to an absolute path in <code>.env.local</code> or export it in your shell.
+            For remote collection, use an SSH alias you can already connect to.
+          </p>
+          <dl className="ah-panel grid divide-y divide-white/7 px-4">
+            {ENV_VARS.map(([name, purpose]) => (
+              <div key={name} className="grid gap-1 py-3 text-xs sm:grid-cols-[17rem_1fr]">
+                <dt className="break-all font-mono text-zinc-200">{name}</dt>
+                <dd className="leading-relaxed text-zinc-400">{purpose}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="space-y-3">
+          <h3 className={SUBHEADING_CLASS}>Troubleshooting</h3>
+          <ul className={`${BODY_CLASS} list-disc space-y-1.5 pl-5`}>
+            <li><strong>Wrong Node version.</strong> Check <code>node -v</code> in the launch terminal and switch to Node.js 22.15 or later.</li>
+            <li><strong>No sessions found.</strong> Check your agent&rsquo;s log directory and its override above. Run a fresh session if no logs fall within the default 24-hour lookback.</li>
+            <li><strong>Port 3040 or 4318 is in use.</strong> Pass <code>--port</code> for the cockpit or <code>--daemon-port</code> for the daemon. To change both, run <code>npm run harness -- --port 3041 --daemon-port 4319</code>.</li>
+          </ul>
+        </div>
       </section>
 
       <section id="cli" className={SECTION_CLASS}>
@@ -189,7 +258,7 @@ export function DocsPage() {
           From your checkout, prefix each command with <code>node ./bin/agent-live-harness.mjs</code>.
           The cockpit and daemon default to ports 3040 and 4318 on loopback.
         </p>
-        <dl className="ah-panel grid divide-y divide-white/[0.07] px-4">
+        <dl className="ah-panel grid divide-y divide-white/7 px-4">
           {CLI_COMMANDS.map(([command, description]) => (
             <div key={command} className="space-y-1 py-3 text-xs">
               <dt className="break-words font-mono text-zinc-200">{command}</dt>
@@ -197,25 +266,11 @@ export function DocsPage() {
             </div>
           ))}
         </dl>
-        <p className={BODY_CLASS}>
-          Local collection, deterministic checks, and Recap import work without provider keys.
-          When provider keys are available, semantic stages can send redacted windows to the
-          configured services. For a loopback-only run, leave provider keys unset and use the
-          local cockpit.
-        </p>
-        <dl className="ah-panel grid divide-y divide-white/[0.07] px-4">
-          {ENV_VARS.map(([name, purpose]) => (
-            <div key={name} className="grid gap-1 py-3 text-xs sm:grid-cols-[17rem_1fr]">
-              <dt className="break-all font-mono text-zinc-200">{name}</dt>
-              <dd className="leading-relaxed text-zinc-400">{purpose}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <section id="pipeline" className={SECTION_CLASS}>
         <h2 className={HEADING_CLASS}>Four-stage semantic pipeline</h2>
-        <ol className="ah-panel grid gap-px overflow-hidden bg-white/[0.07] md:grid-cols-2">
+        <ol className="ah-panel grid gap-px overflow-hidden bg-white/7 md:grid-cols-2">
           {PIPELINE_STEPS.map((step, index) => (
             <li key={step.title} className="space-y-2 bg-[#0e0e11] p-4">
               <span className="font-mono text-[11px] text-zinc-400">Stage {index + 1}</span>
@@ -234,7 +289,7 @@ export function DocsPage() {
           successfully. The model estimates whether the operator will need to intervene based
           on the sequence of observed turns.
         </p>
-        <dl className="ah-panel grid divide-y divide-white/[0.07] px-4">
+        <dl className="ah-panel grid divide-y divide-white/7 px-4">
           <div className="space-y-1 py-3">
             <dt className="text-sm font-medium text-zinc-200">Pooled Hawkes and Mechanistic Discourse IRLS</dt>
             <dd className={BODY_CLASS}>
@@ -278,7 +333,7 @@ export function DocsPage() {
           with observed examples, and predictive validation when available. The examples below
           show guardrails you might confirm from your own rule files during setup.
         </p>
-        <dl className="ah-panel divide-y divide-white/[0.07] px-4">
+        <dl className="ah-panel divide-y divide-white/7 px-4">
           {POLICY_CHECKS.map(([rule, detail]) => (
             <div key={rule} className="grid gap-1 py-3 text-xs sm:grid-cols-[17rem_1fr]">
               <dt className="break-all font-mono text-zinc-200">{rule}</dt>
