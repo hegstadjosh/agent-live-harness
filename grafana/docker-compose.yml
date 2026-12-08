@@ -1,0 +1,69 @@
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: agent-harness-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: agent-harness-grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_PATHS_PROVISIONING=/tmp/grafana-provisioning
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/agent-harness-dashboard.json
+    volumes:
+      - ./agent-harness-dashboard.json:/var/lib/grafana/dashboards/agent-harness-dashboard.json:ro
+      - grafana_data:/var/lib/grafana
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /tmp/grafana-provisioning/datasources /tmp/grafana-provisioning/dashboards
+        cat <<'EOF' > /tmp/grafana-provisioning/datasources/prometheus.yml
+        apiVersion: 1
+        datasources:
+          - name: Prometheus
+            type: prometheus
+            uid: prometheus
+            access: proxy
+            url: http://prometheus:9090
+            isDefault: true
+            editable: true
+        EOF
+        cat <<'EOF' > /tmp/grafana-provisioning/dashboards/default.yml
+        apiVersion: 1
+        providers:
+          - name: AgentHarness
+            orgId: 1
+            folder: Agent Harness
+            type: file
+            disableDeletion: false
+            updateIntervalSeconds: 10
+            options:
+              path: /var/lib/grafana/dashboards
+        EOF
+        exec /run.sh
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:

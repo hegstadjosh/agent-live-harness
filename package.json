@@ -1,0 +1,53 @@
+{
+  "name": "agent-live-harness",
+  "version": "2.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hegstadjosh/agent-live-harness.git"
+  },
+  "homepage": "https://agent-live-harness.vercel.app",
+  "bin": {
+    "agent-live-harness": "./bin/agent-live-harness.mjs"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "src",
+    "!src/lib/engine/live-export-demo.json",
+    "app",
+    "skills",
+    "public",
+    "grafana",
+    "next.config.ts",
+    "postcss.config.mjs",
+    "tsconfig.json"
+  ],
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "setup": "node ./bin/agent-live-harness.mjs setup",
+    "harness": "node ./bin/agent-live-harness.mjs start",
+    "dev": "next dev --port 3040",
+    "build": "next build",
+    "start": "next start --port 3040",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test 'tests/**/*.test.mjs'"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@typesafe-ai/sdk": "^0.6.0",
+    "elkjs": "^0.12.2",
+    "lucide-react": "^1.88.0",
+    "next": "^16.5.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5"
+  }
+}

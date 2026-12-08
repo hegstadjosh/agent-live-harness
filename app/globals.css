@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --ah-canvas: #09090b;
+  --ah-surface: #0e0e11;
+  --ah-surface-elevated: #141418;
+  --ah-surface-hover: #1a1a1f;
+  --ah-well: #060608;
+  --ah-border: rgba(255, 255, 255, 0.08);
+  --ah-border-strong: rgba(255, 255, 255, 0.14);
+  --ah-text: #f4f4f5;
+  --ah-sub: #a1a1aa;
+  --ah-mute: #71717a;
+  --ah-amber: #f59e0b;
+  --ah-red: #ef4444;
+  --ah-emerald: #22c55e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--ah-canvas);
+  color: var(--ah-text);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Strictly upright engineering typography across all elements */
+*,
+em,
+i,
+cite,
+blockquote {
+  font-style: normal;
+}
+
+code,
+pre,
+kbd,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* Precision hairline surface container */
+.ah-panel {
+  background-color: var(--ah-surface);
+  border: 1px solid var(--ah-border);
+  border-radius: 10px;
+}
+
+.ah-panel-interactive {
+  background-color: var(--ah-surface);
+  border: 1px solid var(--ah-border);
+  border-radius: 8px;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ah-panel-interactive:hover {
+  background-color: var(--ah-surface-elevated);
+  border-color: var(--ah-border-strong);
+}
+
+/* Recessed code & telemetry well */
+.ah-well {
+  background-color: var(--ah-well);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+}
+
+/* Subtle top specular rule for elevated modals/drawers */
+.ah-elevated {
+  background-color: #0d0d10;
+  border: 1px solid var(--ah-border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 60px rgba(0, 0, 0, 0.72);
+}
+
+@keyframes ah-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ah-pulse-dot {
+  animation: ah-pulse 2.2s ease-in-out infinite;
+}
+
+/* Minimal dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.38);
+}

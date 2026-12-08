@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.vercel
+.env*
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+src/lib/engine/live-export-demo.json

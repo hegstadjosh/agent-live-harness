@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: agent-harness-daemon
+    metrics_path: /metrics
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+          - host.docker.internal:4318
+        labels:
+          source: daemon
+
+  - job_name: agent-harness-nextjs
+    metrics_path: /api/metrics
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+          - host.docker.internal:3040
+        labels:
+          source: nextjs
